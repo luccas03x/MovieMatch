@@ -113,6 +113,7 @@
     const perfil = MM.montarPerfil({
       filme: detFav, ator: pAtor, diretor: pDiretor,
       filmesAtor, filmesDiretor, diretoresFav, elencoFav,
+      recomendadosFav: detFav && detFav.recommendations ? detFav.recommendations.results : [],
     });
 
     // Filmes parecidos pelos gêneros principais, para trazer descobertas.
@@ -139,7 +140,9 @@
     const detalhesPorId = {};
     det.forEach((d) => { detalhesPorId[d.id] = d; });
     if (detFav) detalhesPorId[detFav.id] = detFav;
-    const candidatos = MM.variar(topo, detalhesPorId, 2, MM.N_CANDIDATOS_IA);
+    // Tira o que for curto demais para ser longa-metragem (especiais de TV, curtas).
+    const longas = topo.filter((c) => !(detalhesPorId[c.filme.id].runtime > 0 && detalhesPorId[c.filme.id].runtime < 70));
+    const candidatos = MM.variar(longas, detalhesPorId, 2, MM.N_CANDIDATOS_IA);
 
     let escolhas = [];
     let aviso = null;
@@ -158,7 +161,7 @@
       }
     }
     const porIA = escolhas.length > 0;
-    if (escolhas.length < MM.N_RECOMENDACOES) escolhas = MM.escolherSemIA(candidatos, detalhesPorId, escolhas);
+    if (escolhas.length < MM.N_RECOMENDACOES) escolhas = MM.escolherSemIA(candidatos, detalhesPorId, perfil, escolhas);
 
     const entendidos = [];
     if (pAtor) entendidos.push(["ator", pAtor.name]);

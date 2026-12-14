@@ -2,7 +2,7 @@
 <p align="center"><i>Recomendação de filmes a partir do seu gosto, com dados reais e inteligência artificial</i></p>
 
 <p align="center">
-  <img src="img/web.png" alt="Tela inicial da versão web do MovieMatch, com os campos de ator, diretor e filme favorito" width="100%">
+  <img src="img/web.png" alt="Versão web do MovieMatch recomendando filmes para quem gosta de Cate Blanchett, Alfonso Cuarón e Clube da Luta" width="100%">
 </p>
 
 <p align="center">

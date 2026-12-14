@@ -93,6 +93,7 @@
    *   filmesAtor / filmesDiretor: listas de filmes do TMDB
    *   diretoresFav: [{ pessoa, filmes }] diretores do filme favorito
    *   elencoFav: [{ pessoa, filmes }] atores principais do filme favorito
+   *   recomendadosFav: filmes que o TMDB indica para quem gostou do favorito
    */
   MM.montarPerfil = function (dados) {
     const pesos = {};
@@ -137,6 +138,7 @@
       filmesDoDiretor: ids(dados.filmesDiretor),
       diretoresFav: porFilme(dados.diretoresFav), // id do filme -> nomes
       elencoFav: porFilme(dados.elencoFav),
+      recomendadosFav: ids(dados.recomendadosFav), // o que o TMDB indica para quem gostou do favorito
     };
   };
 
@@ -144,32 +146,39 @@
   MM.pontuar = function (f, p) {
     const motivos = [];
     const gens = f.genre_ids || [];
-    const sim = gens.length ? gens.reduce((s, g) => s + (p.pesos[g] || 0), 0) / gens.length : 0;
+    // Semelhança de cosseno entre os gêneros do filme e o perfil: um filme marcado
+    // só como "Drama" não ganha nota máxima só por ter um gênero.
+    const norma = Math.sqrt(Object.values(p.pesos).reduce((s, v) => s + v * v, 0)) || 1;
+    const sim = gens.length ? gens.reduce((s, g) => s + (p.pesos[g] || 0), 0) / (Math.sqrt(gens.length) * norma) : 0;
     let pontos = 0.45 * sim;
-    const comuns = gens.filter((g) => (p.pesos[g] || 0) >= 0.5);
-    if (comuns.length) motivos.push("mesma linha de " + MM.listaNatural(MM.nomesGeneros(comuns)).toLowerCase());
 
-    if (p.diretor && p.filmesDoDiretor.has(f.id)) {
-      pontos += 0.30;
-      motivos.unshift("dirigido por " + p.diretor.name);
-    }
     if (p.ator && p.filmesDoAtor.has(f.id)) {
       pontos += 0.30;
-      motivos.unshift("com " + p.ator.name + " no elenco");
+      motivos.push("Tem " + p.ator.name + " no elenco.");
+    }
+    if (p.diretor && p.filmesDoDiretor.has(f.id)) {
+      pontos += 0.30;
+      motivos.push("Dirigido por " + p.diretor.name + ".");
     }
     if (p.filme) {
       const titulo = p.filme.title;
       const dirs = (p.diretoresFav.get(f.id) || []).filter((n) => !p.diretor || n !== p.diretor.name);
       if (dirs.length) {
         pontos += 0.15;
-        motivos.push("de " + MM.listaNatural(dirs) + ", o mesmo diretor de " + titulo);
+        motivos.push("É de " + MM.listaNatural(dirs) + ", o mesmo diretor de " + titulo + ".");
       }
       const elenco = (p.elencoFav.get(f.id) || []).filter((n) => !p.ator || n !== p.ator.name);
       if (elenco.length) {
         pontos += 0.07 * Math.min(elenco.length, 2);
-        motivos.push("com " + MM.listaNatural(elenco.slice(0, 2)) + ", também de " + titulo);
+        motivos.push("Tem " + MM.listaNatural(elenco.slice(0, 2)) + ", também de " + titulo + ".");
+      }
+      if (p.recomendadosFav.has(f.id)) {
+        pontos += 0.12;
+        motivos.push("Costuma agradar quem gosta de " + titulo + ".");
       }
     }
+    const comuns = gens.filter((g) => (p.pesos[g] || 0) >= 0.5);
+    if (comuns.length) motivos.push("Mesma linha de " + MM.listaNatural(MM.nomesGeneros(comuns)).toLowerCase() + ".");
     const ano = MM.ano(f);
     if (p.anoReferencia && ano) pontos += 0.08 * Math.exp(-Math.abs(ano - p.anoReferencia) / 20);
     pontos += 0.20 * Math.min(Math.max(((f.vote_average || 0) - 6) / 3, 0), 1);
@@ -189,6 +198,7 @@
       .filter((f) => (f.vote_average || 0) >= MM.NOTA_MINIMA && (f.vote_count || 0) >= MM.VOTOS_MINIMOS)
       .filter((f) => f.release_date && f.release_date <= hoje)
       .filter((f) => querDoc || !(f.genre_ids || []).includes(99))
+      .filter((f) => !(f.genre_ids || []).includes(10770)) // filmes e especiais de TV
       .filter((f) => !f.adult)
       .map((f) => MM.pontuar(f, perfil))
       .sort((a, b) => b.pontos - a.pontos);
@@ -215,25 +225,41 @@
   MM.motivoAutomatico = function (c) {
     const f = c.filme;
     const partes = c.motivos.slice(0, 2);
-    if (!partes.length) partes.push("um dos destaques de " + MM.listaNatural(MM.nomesGeneros(f.genre_ids).slice(0, 2)).toLowerCase());
-    const frase = MM.listaNatural(partes);
-    return frase.charAt(0).toUpperCase() + frase.slice(1) + ". Nota " + MM.formatarNota(f.vote_average) + " no TMDB.";
+    if (!partes.length) partes.push("Um dos destaques de " + MM.listaNatural(MM.nomesGeneros(f.genre_ids).slice(0, 2)).toLowerCase() + ".");
+    return partes.join(" ") + " Nota " + MM.formatarNota(f.vote_average) + " no TMDB.";
   };
 
-  /** Os 3 melhores da pontuação, com diretores diferentes quando possível. */
-  MM.escolherSemIA = function (candidatos, detalhesPorId, jaEscolhidos) {
+  /** Quais pessoas favoritas (ator, diretor) estão neste filme. */
+  const favoritosEm = (id, perfil) =>
+    (perfil.ator && perfil.filmesDoAtor.has(id) ? ["ator"] : [])
+      .concat(perfil.diretor && perfil.filmesDoDiretor.has(id) ? ["diretor"] : []);
+
+  /**
+   * Os 3 melhores da pontuação. Na primeira passada: diretores diferentes e no
+   * máximo 2 filmes da mesma pessoa favorita, para misturar com descobertas.
+   * Se faltar filme, afrouxa as regras.
+   */
+  MM.escolherSemIA = function (candidatos, detalhesPorId, perfil, jaEscolhidos) {
     const escolhidos = [...(jaEscolhidos || [])];
     const usados = new Set(escolhidos.map((e) => e.id));
-    const conta = {};
-    escolhidos.forEach((e) => MM.diretoresDe(detalhesPorId[e.id]).forEach((d) => { conta[d.id] = (conta[d.id] || 0) + 1; }));
-    for (const limite of [1, MM.N_RECOMENDACOES]) {
+    const contaDir = {}, contaFav = {};
+    const somar = (id) => {
+      MM.diretoresDe(detalhesPorId[id]).forEach((d) => { contaDir[d.id] = (contaDir[d.id] || 0) + 1; });
+      favoritosEm(id, perfil).forEach((f) => { contaFav[f] = (contaFav[f] || 0) + 1; });
+    };
+    escolhidos.forEach((e) => somar(e.id));
+    for (const [limDir, limFav] of [[1, 2], [MM.N_RECOMENDACOES, MM.N_RECOMENDACOES]]) {
       for (const c of candidatos) {
         if (escolhidos.length === MM.N_RECOMENDACOES) return escolhidos;
-        const dirs = MM.diretoresDe(detalhesPorId[c.filme.id]).map((d) => d.id);
-        if (usados.has(c.filme.id) || dirs.some((d) => (conta[d] || 0) >= limite)) continue;
-        escolhidos.push({ id: c.filme.id, motivo: MM.motivoAutomatico(c) });
-        usados.add(c.filme.id);
-        dirs.forEach((d) => { conta[d] = (conta[d] || 0) + 1; });
+        const id = c.filme.id;
+        const dirs = MM.diretoresDe(detalhesPorId[id]).map((d) => d.id);
+        // O diretor favorito é limitado por limFav, não por limDir.
+        const idDirFav = perfil.diretor ? perfil.diretor.id : null;
+        if (usados.has(id) || dirs.some((d) => d !== idDirFav && (contaDir[d] || 0) >= limDir)
+            || favoritosEm(id, perfil).some((f) => (contaFav[f] || 0) >= limFav)) continue;
+        escolhidos.push({ id, motivo: MM.motivoAutomatico(c) });
+        usados.add(id);
+        somar(id);
       }
     }
     return escolhidos;

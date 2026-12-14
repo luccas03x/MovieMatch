@@ -129,8 +129,17 @@ class TestRecomendacao(TesteBase):
         self.assertFalse(res.por_ia)
         self.assertNotIn(self.id_de("Fight Club"), ids)          # não recomenda o próprio favorito
         self.assertNotIn(self.id_de("Bad Film"), ids)            # nota abaixo do mínimo
-        self.assertEqual(len({tuple(rec.diretores) for rec in res.recomendacoes}), 3)
+        fincher = [rec for rec in res.recomendacoes if "David Fincher" in rec.diretores]
+        self.assertLessEqual(len(fincher), 2)                    # mistura com descobertas
         self.assertTrue(all(rec.motivo.endswith("no IMDb.") for rec in res.recomendacoes))
+
+    def test_mistura_filmes_da_pessoa_favorita_com_descobertas(self):
+        r = Recomendador(self.base)
+        res = r.recomendar(ator="Cate Blanchett")
+        cate = base_teste.id_pessoa("A04")
+        com_ela = [rec for rec in res.recomendacoes if cate in r.elenco_de[rec.id]]
+        self.assertEqual(len(res.recomendacoes), 3)
+        self.assertLessEqual(len(com_ela), 2)
 
     def test_perfil_puxa_filmes_parecidos(self):
         r = Recomendador(self.base)

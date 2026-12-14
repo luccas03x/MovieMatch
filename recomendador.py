@@ -306,30 +306,34 @@ class Recomendador:
         d = self.info[id_filme]
         motivos = []
         gens = d["generos"]
-        sim = sum(p.pesos_generos.get(g, 0) for g in gens) / len(gens) if gens else 0
+        # Semelhança de cosseno entre os gêneros do filme e o perfil. Assim um filme
+        # marcado só como "Drama" não ganha nota máxima só por ter um gênero.
+        norma = math.sqrt(sum(v * v for v in p.pesos_generos.values())) or 1
+        sim = sum(p.pesos_generos.get(g, 0) for g in gens) / (math.sqrt(len(gens)) * norma) if gens else 0
         pontos = 0.45 * sim
-        comuns = [g for g in gens if p.pesos_generos.get(g, 0) >= 0.5]
-        if comuns:
-            motivos.append(f"mesma linha de {generos_pt(comuns).lower()}")
 
-        if p.diretor and p.diretor in self.diretores_de[id_filme]:
-            pontos += 0.30
-            motivos.insert(0, f"dirigido por {self.nome[p.diretor]}")
         if p.ator and p.ator in self.elenco_de[id_filme]:
             pontos += 0.30
-            motivos.insert(0, f"com {self.nome[p.ator]} no elenco")
+            motivos.append(f"Tem {self.nome[p.ator]} no elenco.")
+        if p.diretor and p.diretor in self.diretores_de[id_filme]:
+            pontos += 0.30
+            motivos.append(f"Dirigido por {self.nome[p.diretor]}.")
         if p.filme:
             mesmos_dir = set(self.diretores_de[id_filme]) & set(self.diretores_de[p.filme])
             mesmos_dir.discard(p.diretor)
             if mesmos_dir:
                 pontos += 0.15
                 nomes = lista_natural(self.nome.get(x, "?") for x in mesmos_dir)
-                motivos.append(f"de {nomes}, o mesmo diretor de {self.titulo(p.filme)}")
+                motivos.append(f"É de {nomes}, o mesmo diretor de {self.titulo(p.filme)}.")
             mesmo_elenco = (set(self.elenco_de[id_filme][:5]) & set(self.elenco_de[p.filme][:5])) - {p.ator}
             if mesmo_elenco:
                 pontos += 0.07 * min(len(mesmo_elenco), 2)
                 nomes = lista_natural(sorted(self.nome.get(x, "?") for x in mesmo_elenco)[:2])
-                motivos.append(f"com {nomes}, também de {self.titulo(p.filme)}")
+                motivos.append(f"Tem {nomes}, também de {self.titulo(p.filme)}.")
+
+        comuns = [g for g in gens if p.pesos_generos.get(g, 0) >= 0.5]
+        if comuns:
+            motivos.append(f"Mesma linha de {lista_natural(GENEROS_PT.get(g, g) for g in comuns).lower()}.")
 
         if p.ano_referencia and d["ano"]:
             pontos += 0.08 * math.exp(-abs(d["ano"] - p.ano_referencia) / 20)
@@ -436,26 +440,36 @@ class Recomendador:
     # ── Recomendação completa ────────────────
     def motivo_automatico(self, c):
         d = self.info[c.id]
-        partes = c.motivos[:2] or [f"um dos destaques de {generos_pt(d['generos'][:2]).lower()}"]
-        frase = lista_natural(partes)
+        partes = c.motivos[:2] or [f"Um dos destaques de {generos_pt(d['generos'][:2]).lower()}."]
         nota = f"{d['nota']:.1f}".replace(".", ",")
-        return f"{frase[0].upper()}{frase[1:]}. Nota {nota} no IMDb."
+        return " ".join(partes) + f" Nota {nota} no IMDb."
 
-    def _escolher_sem_ia(self, candidatos, ja_escolhidos=()):
+    def _favoritos_em(self, id_filme, p):
+        """Quais pessoas favoritas (ator, diretor) estão neste filme."""
+        return ([("ator", p.ator)] if p.ator and p.ator in self.elenco_de[id_filme] else []) + \
+               ([("diretor", p.diretor)] if p.diretor and p.diretor in self.diretores_de[id_filme] else [])
+
+    def _escolher_sem_ia(self, candidatos, p, ja_escolhidos=()):
         escolhidos = list(ja_escolhidos)
         usados = {i for i, _ in escolhidos}
         dirs_usados = Counter(x for i, _ in escolhidos for x in self.diretores_de[i])
-        # Primeiro tenta diretores diferentes; se faltar filme, aceita repetir.
-        for limite in (1, N_RECOMENDACOES):
+        favs_usados = Counter(f for i, _ in escolhidos for f in self._favoritos_em(i, p))
+        # Primeira passada: diretores diferentes e no máximo 2 filmes da mesma pessoa
+        # favorita, para misturar filmes dela com descobertas. Se faltar, afrouxa.
+        for limite_dir, limite_fav in ((1, 2), (N_RECOMENDACOES, N_RECOMENDACOES)):
             for c in candidatos:
                 if len(escolhidos) == N_RECOMENDACOES:
                     return escolhidos
                 dirs = self.diretores_de[c.id]
-                if c.id in usados or any(dirs_usados[x] >= limite for x in dirs):
+                favs = self._favoritos_em(c.id, p)
+                # O diretor favorito é limitado por limite_fav, não por limite_dir.
+                if (c.id in usados or any(dirs_usados[x] >= limite_dir for x in dirs if x != p.diretor)
+                        or any(favs_usados[f] >= limite_fav for f in favs)):
                     continue
                 escolhidos.append((c.id, self.motivo_automatico(c)))
                 usados.add(c.id)
                 dirs_usados.update(dirs)
+                favs_usados.update(favs)
         return escolhidos
 
     def recomendar(self, ator="", diretor="", filme=""):
@@ -476,7 +490,7 @@ class Recomendador:
                 aviso = f"Não foi possível falar com a IA ({erro.__class__.__name__}). Mostrando a seleção automática."
         por_ia = bool(escolhas)
         if len(escolhas) < N_RECOMENDACOES:
-            escolhas = self._escolher_sem_ia(candidatos, escolhas)
+            escolhas = self._escolher_sem_ia(candidatos, p, escolhas)
 
         recs = []
         for id_filme, motivo in escolhas:
