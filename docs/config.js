@@ -10,7 +10,7 @@
  * a própria chave no site, e ela fica guardada só no navegador dessa pessoa.
  */
 window.MM_CONFIG = {
-  TMDB_KEY: "",
+  TMDB_KEY: "9a4a305acbfb1c383ca2dcf885295fb1",
   MODELO_IA: "openai/gpt-oss-20b",
   REPOSITORIO: "https://github.com/luccas03x/MovieMatch",
 };
