@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MovieMatch · recomendação de filmes</title>
+  <meta name="description" content="Diga um ator, um diretor e um filme de que você gosta e receba três recomendações com dados do TMDB.">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="pagina">
+    <aside class="painel">
+      <header class="marca">
+        <h1>MovieMatch</h1>
+        <p>Diga do que você gosta. Eu encontro três filmes para a sua próxima sessão.</p>
+      </header>
+
+      <form id="form" autocomplete="off" novalidate>
+        <label class="campo">
+          <span>Ator ou atriz favorito</span>
+          <input id="ator" type="text" placeholder="ex: Cate Blanchett">
+        </label>
+        <label class="campo">
+          <span>Diretor ou diretora favorito</span>
+          <input id="diretor" type="text" placeholder="ex: Alfonso Cuarón">
+        </label>
+        <label class="campo">
+          <span>Filme favorito</span>
+          <input id="filme" type="text" placeholder="ex: Clube da Luta">
+        </label>
+        <p class="dica">Basta preencher um dos três.</p>
+
+        <div class="acoes">
+          <button id="recomendar" type="submit" class="botao">Recomendar</button>
+          <button id="limpar" type="button" class="botao secundario">Limpar</button>
+        </div>
+      </form>
+
+      <section id="chave-tmdb" class="config" hidden>
+        <h2>Chave do TMDB</h2>
+        <p>Este site precisa de uma chave da API do TMDB para buscar os filmes. Crie uma de graça em
+          <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener">themoviedb.org</a> e cole aqui.
+          Ela fica salva só neste navegador.</p>
+        <div class="linha-chave">
+          <input id="tmdb-input" type="password" placeholder="Chave da API (v3)">
+          <button id="tmdb-salvar" type="button" class="botao pequeno">Salvar</button>
+        </div>
+      </section>
+
+      <details class="config" id="ia">
+        <summary>Usar IA nas recomendações <span id="ia-estado" class="selo">desligada</span></summary>
+        <p>Com uma chave da <a href="https://console.groq.com/keys" target="_blank" rel="noopener">Groq</a>
+          (gratuita), um modelo de linguagem escolhe os filmes entre os melhores candidatos e explica cada escolha.
+          Sem ela, a seleção e as explicações saem da pontuação dos dados.</p>
+        <p>A chave fica salva só neste navegador e vai direto para a Groq.</p>
+        <div class="linha-chave">
+          <input id="ia-input" type="password" placeholder="gsk_...">
+          <button id="ia-salvar" type="button" class="botao pequeno">Salvar</button>
+          <button id="ia-remover" type="button" class="botao pequeno secundario" hidden>Remover</button>
+        </div>
+      </details>
+    </aside>
+
+    <main class="resultado" aria-live="polite">
+      <div id="status" class="status" hidden>
+        <span class="barra"></span>
+        <span id="status-texto"></span>
+      </div>
+      <div id="saida">
+        <div class="vazio">
+          <p class="vazio-titulo">Três filmes com a sua cara.</p>
+          <p>O MovieMatch monta um perfil com os gêneros, a época e as pessoas dos filmes de que você gosta,
+            dá uma nota de afinidade para cada candidato e escolhe os que mais combinam.</p>
+          <p class="exemplos-rotulo">Experimente</p>
+          <div class="exemplos">
+            <button type="button" class="exemplo" data-ator="" data-diretor="Denis Villeneuve" data-filme="">Denis Villeneuve</button>
+            <button type="button" class="exemplo" data-ator="" data-diretor="" data-filme="Cidade de Deus">Cidade de Deus</button>
+            <button type="button" class="exemplo" data-ator="Cate Blanchett" data-diretor="Alfonso Cuarón" data-filme="Clube da Luta">Cate Blanchett, Cuarón e Clube da Luta</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer class="rodape">
+    <a class="tmdb" href="https://www.themoviedb.org/" target="_blank" rel="noopener">
+      <img src="img/tmdb.svg" alt="TMDB" onerror="this.replaceWith(Object.assign(document.createElement('strong'), {textContent: 'TMDB'}))">
+    </a>
+    <p>Este site usa o TMDB e as APIs do TMDB, mas não é endossado, certificado ou aprovado pelo TMDB.</p>
+    <p>Versão web do MovieMatch, projeto de A3 da Universidade São Judas Tadeu (2026) ·
+      <a id="link-repo" href="https://github.com/luccas03x/MovieMatch" target="_blank" rel="noopener">código no GitHub</a></p>
+  </footer>
+
+  <template id="tpl-filme">
+    <article class="filme">
+      <div class="poster"></div>
+      <div class="info">
+        <p class="numero"></p>
+        <h3 class="titulo"></h3>
+        <p class="original"></p>
+        <p class="meta"></p>
+        <p class="motivo"></p>
+        <p class="links"></p>
+      </div>
+    </article>
+  </template>
+
+  <script src="config.js"></script>
+  <script src="js/recomendador.js"></script>
+  <script src="js/servicos.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
