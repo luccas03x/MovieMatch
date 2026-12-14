@@ -23,9 +23,9 @@ Você informa um **ator ou atriz**, um **diretor ou diretora** e um **filme** de
 - Uma explicação de por que o filme combina com você
 - Links para a página do filme
 
-A busca é tolerante: aceita título em português ou no original, nome sem acento e o ano junto com o título (`Matrix 1999`). Na tela aparece como cada campo foi entendido, e se algo não for encontrado o programa avisa.
+A busca é tolerante: aceita título em português ou no original, nome sem acento e o ano junto com o título (ex: `Matrix 1999`). Na tela aparece como cada campo foi entendido, e se algo não for encontrado o programa avisa.
 
-> ⚠️ **Projeto do A3 de 2026, revisado depois da entrega.** Na versão apresentada, a base do IMDb era carregada mas quase não era usada, e a IA recomendava só com o que "sabia". Alguns erros também travavam o programa. Na revisão, eu reescrevi a parte de dados e de recomendação para usar a base de verdade, corrigi esses problemas, escrevi testes e fiz a versão web. A lista completa está em [O que mudou na revisão](#-o-que-mudou-na-revisão).
+> ⚠️ **Projeto do A3 de 2026, revisado depois da entrega.** Na versão apresentada, a base do IMDb era carregada mas quase não era usada, e a IA recomendava só com o que "sabia". Alguns erros também travavam o programa. Na revisão, eu reescrevi a parte de dados e de recomendação para usar a base de verdade, corrigi esses problemas, escrevi testes e fiz a versão web.
 
 ## 🖥️ Programa em Python e versão web
 
