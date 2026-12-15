@@ -25,7 +25,7 @@ Você informa um **ator ou atriz**, um **diretor ou diretora** e um **filme** de
 
 A busca é tolerante: aceita título em português ou no original, nome sem acento e o ano junto com o título (ex: `Matrix 1999`). Na tela aparece como cada campo foi entendido, e se algo não for encontrado o programa avisa.
 
-> ⚠️ **Projeto do A3 de 2026, revisado depois da entrega.** Na versão apresentada, a base do IMDb era carregada mas quase não era usada, e a IA recomendava só com o que "sabia". Alguns erros também travavam o programa. Na revisão, eu reescrevi a parte de dados e de recomendação para usar a base de verdade, corrigi esses problemas, escrevi testes e fiz a versão web.
+> ⚠️ **Projeto do A3 de 2026, revisado depois da entrega.** Na versão apresentada, a base do IMDb era carregada mas quase não era usada, e a IA recomendava só com o que "sabia". Alguns erros também travavam o programa. Na revisão, que fiz com a ajuda do Claude, a IA da Anthropic, a parte de dados e de recomendação foi reescrita para usar a base de verdade, esses problemas foram corrigidos e o projeto ganhou testes e uma versão web. Detalhes em [Uso de IA no desenvolvimento](#-uso-de-ia-no-desenvolvimento).
 
 ## 🖥️ Programa em Python e versão web
 
@@ -143,7 +143,7 @@ Os testes usam uma mini base no mesmo formato dos arquivos do IMDb, então rodam
 
 ## 🔧 O que mudou na revisão
 
-Estes eram os problemas da versão entregue e o que eu fiz com cada um:
+Estes eram os problemas da versão entregue e o que foi feito com cada um:
 
 - **A base do IMDb quase não era usada.** O programa lia só as primeiras 1.000 linhas de quatro arquivos e mandava para a IA uma lista de 10 títulos quaisquer. Três dos quatro arquivos eram lidos e nunca usados. Agora a base inteira é filtrada e usada para encontrar o que a pessoa digitou, montar o perfil e escolher os candidatos.
 - **A IA podia recomendar qualquer coisa.** Como ela não recebia dados úteis, recomendava de cabeça, sem nota, ano ou garantia de que o filme existia. Agora ela só escolhe entre candidatos tirados da base, e a resposta é conferida.
@@ -159,6 +159,19 @@ Estes eram os problemas da versão entregue e o que eu fiz com cada um:
 - **Cores que não apareciam no macOS.** O `tk.Button` ignora a cor de fundo no macOS. Os botões passaram a ser `Label`s com clique.
 - **Sem `requirements.txt`, sem testes e README incompleto.** Criei os três, além do `.gitignore` e do `.env.example`.
 - **Não dava para ver o projeto sem instalar nada.** Fiz a versão web para o GitHub Pages.
+
+## 🤖 Uso de IA no desenvolvimento
+
+A revisão deste projeto foi feita com a ajuda do **[Claude](https://claude.ai)**, a IA da Anthropic. Ele me ajudou a:
+
+- revisar o código original e encontrar os problemas listados em [O que mudou na revisão](#-o-que-mudou-na-revisão);
+- fazer a parte das APIs: o download e a preparação dos dados do IMDb e as chamadas ao TMDB na versão web;
+- fazer a integração com a IA da Groq: o pedido enviado ao modelo, a conferência da resposta e o modo sem IA;
+- escrever os testes e montar a versão web.
+
+Da minha parte, eu decidi o que o projeto deveria fazer e como ele deveria ficar, testei o programa e o site, pedi os ajustes, criei as chaves das APIs e publiquei o site no GitHub Pages.
+
+O Claude foi só uma ferramenta de desenvolvimento e não faz parte do programa. A IA que o MovieMatch usa para escolher e explicar os filmes é o modelo `gpt-oss-20b`, da OpenAI, pela API da Groq.
 
 ## 📄 Dados e créditos
 
