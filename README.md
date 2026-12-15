@@ -25,7 +25,7 @@ Você informa um **ator ou atriz**, um **diretor ou diretora** e um **filme** de
 
 A busca é tolerante: aceita título em português ou no original, nome sem acento e o ano junto com o título (ex: `Matrix 1999`). Na tela aparece como cada campo foi entendido, e se algo não for encontrado o programa avisa.
 
-> ⚠️ **Projeto do A3 de 2026, revisado depois da entrega.** Na versão apresentada, a base do IMDb era carregada mas quase não era usada, e a IA recomendava só com o que "sabia". Alguns erros também travavam o programa. Na revisão, que fiz com a ajuda do Claude, a IA da Anthropic, a parte de dados e de recomendação foi reescrita para usar a base de verdade, esses problemas foram corrigidos e o projeto ganhou testes e uma versão web. Detalhes em [Uso de IA no desenvolvimento](#-uso-de-ia-no-desenvolvimento).
+> ⚠️ **Projeto do A3 de 2026, revisado depois da entrega.** Na versão apresentada, a base do IMDb era carregada mas quase não era usada, e a IA recomendava só com o que "sabia". Alguns erros também travavam o programa. Na revisão, que fiz com a ajuda do Claude, a parte de dados e de recomendação foi reescrita para usar a base de verdade, esses problemas foram corrigidos e o projeto ganhou testes e uma versão web.
 
 ## 🖥️ Programa em Python e versão web
 
@@ -162,7 +162,7 @@ Estes eram os problemas da versão entregue e o que foi feito com cada um:
 
 ## 🤖 Uso de IA no desenvolvimento
 
-A revisão deste projeto foi feita com a ajuda do **[Claude](https://claude.ai)**, a IA da Anthropic. Ele me ajudou a:
+A revisão deste projeto foi feita com a ajuda do Claude. Ele me ajudou a:
 
 - revisar o código original e encontrar os problemas listados em [O que mudou na revisão](#-o-que-mudou-na-revisão);
 - fazer a parte das APIs: o download e a preparação dos dados do IMDb e as chamadas ao TMDB na versão web;
