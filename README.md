@@ -156,8 +156,6 @@ Estes eram os problemas da versão entregue e o que foi feito com cada um:
 - **Integração com o TMDB pela metade.** A chave e o endereço do TMDB estavam no código, mas nunca eram usados. No programa em Python eu removi; o TMDB passou a ser a fonte de dados da versão web.
 - **Rodapé desatualizado.** Ele dizia "LLaMA 3.1", mas o modelo já tinha sido trocado. Agora o rodapé mostra o modelo em uso, que pode ser trocado pela variável `GROQ_MODEL` se for descontinuado de novo.
 - **Avisos escondidos.** O `warnings.filterwarnings("ignore")` escondia todos os avisos do Python. Removi.
-- **Cores que não apareciam no macOS.** O `tk.Button` ignora a cor de fundo no macOS. Os botões passaram a ser `Label`s com clique.
-- **Sem `requirements.txt`, sem testes e README incompleto.** Criei os três, além do `.gitignore` e do `.env.example`.
 - **Não dava para ver o projeto sem instalar nada.** Fiz a versão web para o GitHub Pages.
 
 ## 🤖 Uso de IA no desenvolvimento
