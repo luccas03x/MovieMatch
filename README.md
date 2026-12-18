@@ -130,9 +130,9 @@ python -m unittest
 
 Os testes usam uma mini base no mesmo formato dos arquivos do IMDb, então rodam sem baixar nada. Eles conferem a leitura e os filtros da base, a busca por títulos e nomes, a pontuação, a resposta da IA (inclusive quando ela inventa um filme ou fica fora do ar) e o modo sem IA.
 
-## 🔧 O que mudou na revisão
+## 🔧 O que eu mudei nesta revisão
 
-Estes eram os problemas da versão entregue e o que foi feito com cada um:
+Revisei o projeto antes de publicar com a ajuda do **Claude**. Ele me ajudou a revisar o código inteiro, encontrar e corrigir os bugs, reescrever a parte de dados e de recomendação e fazer estas mudanças em relação à versão entregue no A3:
 
 - **A base do IMDb quase não era usada.** O programa lia só as primeiras 1.000 linhas de quatro arquivos e mandava para a IA uma lista de 10 títulos quaisquer. Três dos quatro arquivos eram lidos e nunca usados. Agora a base inteira é filtrada e usada para encontrar o que a pessoa digitou, montar o perfil e escolher os candidatos.
 - **A IA podia recomendar qualquer coisa.** Como ela não recebia dados úteis, recomendava de cabeça, sem nota, ano ou garantia de que o filme existia. Agora ela só escolhe entre candidatos tirados da base, e a resposta é conferida.
@@ -146,19 +146,6 @@ Estes eram os problemas da versão entregue e o que foi feito com cada um:
 - **Rodapé desatualizado.** Ele dizia "LLaMA 3.1", mas o modelo já tinha sido trocado. Agora o rodapé mostra o modelo em uso, que pode ser trocado pela variável `GROQ_MODEL` se for descontinuado de novo.
 - **Avisos escondidos.** O `warnings.filterwarnings("ignore")` escondia todos os avisos do Python. Removi.
 - **Não dava para ver o projeto sem instalar nada.** Fiz a versão web para o GitHub Pages.
-
-## 🤖 Uso de IA no desenvolvimento
-
-A revisão deste projeto foi feita com a ajuda do Claude. Ele me ajudou a:
-
-- revisar o código original e encontrar os problemas listados em [O que mudou na revisão](#-o-que-mudou-na-revisão);
-- fazer a parte das APIs: o download e a preparação dos dados do IMDb e as chamadas ao TMDB na versão web;
-- fazer a integração com a IA da Groq: o pedido enviado ao modelo, a conferência da resposta e o modo sem IA;
-- escrever os testes e montar a versão web.
-
-Da minha parte, eu decidi o que o projeto deveria fazer e como ele deveria ficar, testei o programa e o site, pedi os ajustes, criei as chaves das APIs e publiquei o site no GitHub Pages.
-
-O Claude foi só uma ferramenta de desenvolvimento e não faz parte do programa. A IA que o MovieMatch usa para escolher e explicar os filmes é o modelo `gpt-oss-20b`, da OpenAI, pela API da Groq.
 
 ## 📄 Dados e créditos
 
