@@ -27,21 +27,6 @@ A busca é tolerante: aceita título em português ou no original, nome sem acen
 
 > ⚠️ **Projeto do A3 de 2026, revisado depois da entrega.** Na versão apresentada, a base do IMDb era carregada mas quase não era usada, e a IA recomendava só com o que "sabia". Alguns erros também travavam o programa. Na revisão, que fiz com a ajuda do Claude, a parte de dados e de recomendação foi reescrita para usar a base de verdade, esses problemas foram corrigidos e o projeto ganhou testes e uma versão web.
 
-## 🖥️ Programa em Python e versão web
-
-O projeto original é um **programa de mesa em Python** (Tkinter), que abre uma janela no computador e usa os **dados abertos do IMDb**. Esse tipo de programa não roda no navegador, então não dava para publicá-lo no GitHub Pages.
-
-Por isso eu fiz uma **versão web** (pasta `docs/`), em HTML, CSS e JavaScript, com a mesma lógica de perfil e pontuação. Ela tem duas diferenças, as duas por causa de o site ser público:
-
-- **Dados do TMDB em vez do IMDb.** O IMDb libera os dados para uso pessoal e não comercial, mas não para republicar. A versão web busca os filmes na hora pela API do [TMDB](https://www.themoviedb.org/), que também traz os cartazes.
-- **IA opcional, com a chave de quem usa.** Uma chave de API colocada num site público pode ser copiada por qualquer pessoa. Por isso o site funciona sem IA, e quem tiver uma chave da Groq pode colar a própria. Ela fica salva só no navegador dessa pessoa.
-
-<p align="center">
-  <img src="img/moviematch.png" alt="Janela do programa em Python com três filmes recomendados para quem gosta de Cate Blanchett, Alfonso Cuarón e Clube da Luta" width="420">
-  <br>
-  <sub>O programa em Python (Tkinter)</sub>
-</p>
-
 ## 🧠 Como funciona
 
 1. **Encontrar o que você digitou.** O programa procura o ator, o diretor e o filme na base. No Python, a busca também aceita só o sobrenome (`Nolan`) e pequenos erros de digitação (`Tarantno`).
@@ -94,15 +79,33 @@ MovieMatch/
 └── img/                # imagens do README
 ```
 
-## ▶️ Como executar
+## 🌐 Versão web
 
-### Versão web
+O projeto original é um **programa de mesa em Python** (Tkinter), que abre uma janela no computador e usa os **dados abertos do IMDb**. Esse tipo de programa não roda no navegador, então não dava para publicá-lo no GitHub Pages.
+
+Por isso eu fiz uma **versão web** (pasta `docs/`), em HTML, CSS e JavaScript, com a mesma lógica de perfil e pontuação. Ela tem duas diferenças, as duas por causa de o site ser público:
+
+- **Dados do TMDB em vez do IMDb.** O IMDb libera os dados para uso pessoal e não comercial, mas não para republicar. A versão web busca os filmes na hora pela API do [TMDB](https://www.themoviedb.org/), que também traz os cartazes.
+- **IA opcional, com a chave de quem usa.** Uma chave de API colocada num site público pode ser copiada por qualquer pessoa. Por isso o site funciona sem IA, e quem tiver uma chave da Groq pode colar a própria. Ela fica salva só no navegador dessa pessoa.
 
 É só abrir o [link do site](https://luccas03x.github.io/MovieMatch/). Para usar a IA, abra "Usar IA nas recomendações" e cole uma chave gratuita da [Groq](https://console.groq.com/keys).
 
 Para rodar localmente, basta abrir o `docs/index.html` no navegador. Se o `docs/config.js` estiver sem a chave do TMDB, o site pede uma.
 
-### Programa em Python
+<p align="center">
+  <img src="img/moviematch.png" alt="Janela do programa em Python com três filmes recomendados para quem gosta de Cate Blanchett, Alfonso Cuarón e Clube da Luta" width="420">
+  <br>
+  <sub>O programa em Python (Tkinter)</sub>
+</p>
+
+### Publicar no GitHub Pages
+
+1. Crie uma conta no [TMDB](https://www.themoviedb.org/signup) e peça uma chave de API em [Configurações > API](https://www.themoviedb.org/settings/api). Use a "Chave da API" (v3).
+2. Coloque a chave em `docs/config.js`, no campo `TMDB_KEY`. Ela fica visível para quem abrir o site, mas só dá acesso de leitura a dados públicos de filmes. **Nunca** coloque a chave da Groq nesse arquivo.
+3. Baixe um dos logos oficiais na [página de logos do TMDB](https://www.themoviedb.org/about/logos-attribution) e salve como `docs/img/tmdb.svg`.
+4. No GitHub, vá em **Settings > Pages** e escolha publicar a partir da branch `main`, pasta `/docs`.
+
+## ▶️ Como executar
 
 1. Instale o **Python 3.9 ou superior**. No Linux, o Tkinter pode precisar ser instalado à parte (no Ubuntu: `sudo apt install python3-tk`).
 2. Clone o repositório, entre na pasta e instale as dependências:
@@ -133,13 +136,6 @@ python -m unittest
 ```
 
 Os testes usam uma mini base no mesmo formato dos arquivos do IMDb, então rodam sem baixar nada. Eles conferem a leitura e os filtros da base, a busca por títulos e nomes, a pontuação, a resposta da IA (inclusive quando ela inventa um filme ou fica fora do ar) e o modo sem IA.
-
-### Publicar a versão web
-
-1. Crie uma conta no [TMDB](https://www.themoviedb.org/signup) e peça uma chave de API em [Configurações > API](https://www.themoviedb.org/settings/api). Use a "Chave da API" (v3).
-2. Coloque a chave em `docs/config.js`, no campo `TMDB_KEY`. Ela fica visível para quem abrir o site, mas só dá acesso de leitura a dados públicos de filmes. **Nunca** coloque a chave da Groq nesse arquivo.
-3. Baixe um dos logos oficiais na [página de logos do TMDB](https://www.themoviedb.org/about/logos-attribution) e salve como `docs/img/tmdb.svg`.
-4. No GitHub, vá em **Settings > Pages** e escolha publicar a partir da branch `main`, pasta `/docs`.
 
 ## 🔧 O que mudou na revisão
 
