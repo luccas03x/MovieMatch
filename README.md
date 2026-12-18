@@ -98,13 +98,6 @@ Para rodar localmente, basta abrir o `docs/index.html` no navegador. Se o `docs/
   <sub>O programa em Python (Tkinter)</sub>
 </p>
 
-### Publicar no GitHub Pages
-
-1. Crie uma conta no [TMDB](https://www.themoviedb.org/signup) e peça uma chave de API em [Configurações > API](https://www.themoviedb.org/settings/api). Use a "Chave da API" (v3).
-2. Coloque a chave em `docs/config.js`, no campo `TMDB_KEY`. Ela fica visível para quem abrir o site, mas só dá acesso de leitura a dados públicos de filmes. **Nunca** coloque a chave da Groq nesse arquivo.
-3. Baixe um dos logos oficiais na [página de logos do TMDB](https://www.themoviedb.org/about/logos-attribution) e salve como `docs/img/tmdb.svg`.
-4. No GitHub, vá em **Settings > Pages** e escolha publicar a partir da branch `main`, pasta `/docs`.
-
 ## ▶️ Como executar
 
 1. Instale o **Python 3.9 ou superior**. No Linux, o Tkinter pode precisar ser instalado à parte (no Ubuntu: `sudo apt install python3-tk`).
